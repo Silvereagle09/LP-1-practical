@@ -1,0 +1,95 @@
+package priority;
+
+import java.util.*;
+
+public class priority_LP {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of processes: ");
+        int n = sc.nextInt();
+
+        int[] pid = new int[n];
+        int[] at = new int[n];
+        int[] bt = new int[n];
+        int[] pr = new int[n];
+        int[] st = new int[n];
+        int[] ct = new int[n];
+        int[] wt = new int[n];
+        int[] tat = new int[n];
+        boolean[] done = new boolean[n];
+
+        for (int i = 0; i < n; i++) {
+            pid[i] = i + 1;
+            System.out.println("Enter Arrival Time, Burst Time and Priority for Process " + pid[i] + ":");
+            at[i] = sc.nextInt();
+            bt[i] = sc.nextInt();
+            pr[i] = sc.nextInt(); // smaller number = higher priority
+        }
+
+        int currentTime = 0, completed = 0;
+        float totalWT = 0, totalTAT = 0;
+        List<Integer> ganttProcess = new ArrayList<>();
+        List<Integer> ganttTime = new ArrayList<>();
+
+        while (completed < n) {
+            int idx = -1;
+            int bestPriority = Integer.MAX_VALUE;
+
+            for (int i = 0; i < n; i++) {
+                if (!done[i] && at[i] <= currentTime) {
+                    if (pr[i] < bestPriority) {
+                        bestPriority = pr[i];
+                        idx = i;
+                    }
+                }
+            }
+
+            if (idx == -1) {
+                currentTime++; // idle CPU
+            } else {
+                st[idx] = currentTime;
+                ct[idx] = st[idx] + bt[idx];
+                tat[idx] = ct[idx] - at[idx];
+                wt[idx] = tat[idx] - bt[idx];
+
+                totalWT += wt[idx];
+                totalTAT += tat[idx];
+                done[idx] = true;
+                completed++;
+
+                ganttProcess.add(pid[idx]);
+                ganttTime.add(st[idx]);
+
+                currentTime = ct[idx];
+            }
+        }
+        ganttTime.add(currentTime);
+
+        // Print process table
+        System.out.println("\nProcess\tAT\tBT\tPR\tST\tCT\tWT\tTAT");
+        for (int i = 0; i < n; i++) {
+            System.out.println("P" + pid[i] + "\t" + at[i] + "\t" + bt[i] + "\t" + pr[i] + "\t" +
+                    st[i] + "\t" + ct[i] + "\t" + wt[i] + "\t" + tat[i]);
+        }
+
+        System.out.printf("\nAverage Waiting Time: %.2f\n", totalWT / n);
+        System.out.printf("Average Turnaround Time: %.2f\n", totalTAT / n);
+
+        // Print Gantt Chart
+        System.out.println("\nGantt Chart:");
+        for (int i = 0; i < ganttProcess.size(); i++) {
+            System.out.print("|  P" + ganttProcess.get(i) + "  ");
+        }
+        System.out.println("|");
+
+        System.out.print(ganttTime.get(0));
+        for (int i = 1; i < ganttTime.size(); i++) {
+            System.out.printf("     %d", ganttTime.get(i));
+        }
+        System.out.println();
+
+        sc.close();
+    }
+}
+
